@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bangun Gerak - Alarm Computer Vision</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- MediaPipe Pose -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="brand">
+        <span class="logo-dot"></span>
+        <h1>Bangun Gerak</h1>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="alarm">Alarm</button>
+        <button class="tab-btn" data-tab="workout">Misi Olahraga</button>
+        <button class="tab-btn" data-tab="records">Riwayat</button>
+      </nav>
+    </header>
+
+    <!-- Tab 1: Set Alarm -->
+    <main id="tab-alarm" class="tab-content active">
+      <div class="clock-card">
+        <span class="clock-label">WAKTU SEKARANG</span>
+        <div id="live-clock" class="live-clock">00:00:00</div>
+        <div id="alarm-status-text" class="alarm-status">Belum ada alarm aktif</div>
+      </div>
+
+      <div class="form-card">
+        <h2>Atur Alarm &amp; Target</h2>
+        <div class="form-group">
+          <label for="alarm-time">Jam Alarm</label>
+          <input type="time" id="alarm-time" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="target-pushup">Target Push-Up</label>
+            <input type="number" id="target-pushup" min="0" max="100" value="5" />
+          </div>
+          <div class="form-group">
+            <label for="target-squat">Target Squat</label>
+            <input type="number" id="target-squat" min="0" max="100" value="5" />
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="btn-set-alarm" class="btn primary">Aktifkan Alarm</button>
+          <button id="btn-cancel-alarm" class="btn secondary" disabled>Batalkan</button>
+          <button id="btn-test-alarm" class="btn accent">Test Alarm Sekarang</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 2: Misi Olahraga (Aktif saat alarm berbunyi) -->
+    <section id="tab-workout" class="tab-content">
+      <div id="alarm-banner" class="alarm-banner hidden">
+        <span>ALARM BERBUNYI! Selesaikan misi untuk mematikan alarm.</span>
+      </div>
+
+      <div class="mission-cards">
+        <div class="mission-card" id="card-pushup">
+          <span class="mission-title">PUSH-UP</span>
+          <span class="mission-progress"><strong id="pushup-count">0</strong> / <span id="pushup-target">5</span></span>
+        </div>
+        <div class="mission-card" id="card-squat">
+          <span class="mission-title">SQUAT</span>
+          <span class="mission-progress"><strong id="squat-count">0</strong> / <span id="squat-target">5</span></span>
+        </div>
+      </div>
+
+      <div class="camera-wrapper">
+        <video id="video" playsinline autoplay muted></video>
+        <canvas id="canvas"></canvas>
+        <div id="status-badge" class="status-badge">Menunggu alarm...</div>
+        <div class="hud-overlay">
+          <div class="hud-card small">
+            <span class="hud-label">POSTUR / GERAKAN</span>
+            <span id="pose-state" class="hud-state">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btn-switch" class="btn secondary" disabled>Ganti Kamera</button>
+        <button id="btn-mute" class="btn secondary" disabled>Bisukan Sementara</button>
+      </div>
+      <p class="hint">
+        Posisikan seluruh tubuh terlihat di kamera agar MediaPipe Pose dapat menghitung Push-Up dan Squat dengan akurat.
+      </p>
+    </section>
+
+    <!-- Tab 3: Riwayat -->
+    <section id="tab-records" class="tab-content">
+      <div class="records-header">
+        <h2>Riwayat Bangun &amp; Olahraga</h2>
+        <button id="btn-clear-records" class="btn danger small">Hapus Semua</button>
+      </div>
+      <ul id="records-list" class="records-list"></ul>
+      <p id="empty-records" class="empty-msg">Belum ada riwayat tersimpan.</p>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
